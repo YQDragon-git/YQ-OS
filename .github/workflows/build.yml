@@ -52,12 +52,21 @@ jobs:
       - name: Create output directory
         run: mkdir -p output
 
+      - name: Pull image into Podman storage
+        run: |
+          if ! command -v podman &> /dev/null; then
+            sudo apt-get update && sudo apt-get install -y podman
+          fi
+          sudo podman pull ${{ needs.build-container.outputs.image_ref }}
+
       - name: Build Anaconda ISO
         run: |
-          sudo docker run \
+          sudo podman run \
             --rm \
             --privileged \
+            --pull=newer \
             -v $(pwd)/output:/output \
+            -v /var/lib/containers/storage:/var/lib/containers/storage \
             quay.io/centos-bootc/bootc-image-builder:latest \
             --type anaconda-iso \
             --rootfs btrfs \
