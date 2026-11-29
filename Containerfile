@@ -105,7 +105,7 @@ EOF
 RUN sed -i \
 	-e 's/^NAME=.*/NAME="YQ-OS"/' \
 	-e 's/^PRETTY_NAME=.*/PRETTY_NAME="YQ-OS"/' \
-	-e 's/^ID=.*/ID=yqos/' \
+	#-e 's/^ID=.*/ID=yqos/' \
 	-e 's/^LOGO=.*/LOGO=yqos-logo/' \
 	/usr/lib/os-release && \
 	grep -q '^ID_LIKE=' /usr/lib/os-release || echo 'ID_LIKE=fedora' >> /usr/lib/os-release
