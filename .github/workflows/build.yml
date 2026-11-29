@@ -86,10 +86,10 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.image_ref }}
 
-build-iso:
-    needs: build-container
-    runs-on: ubuntu-latest
-    steps:
+  build-iso:
+     needs: build-container
+     runs-on: ubuntu-latest
+     steps:
       - name: Free up disk space
         run: sudo rm -rf /opt/hostedtoolcache /usr/share/dotnet /usr/local/lib/android
 
