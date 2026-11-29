@@ -1,7 +1,0 @@
-[customizations.installer.kickstart]
-content = "graphical"
-
-[customization.installer.modules]
-enable = [
-	"org.fedoraproject.Anaconda.Modules.Users"
-]

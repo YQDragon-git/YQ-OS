@@ -26,6 +26,7 @@ RUN dnf -y install \
 	bluedevil \
 	powerdevil \
 	kscreen \
+	initial-setup-gui \
 	#essential apps
 	flatpak \
 	konsole \
@@ -46,7 +47,7 @@ RUN dnf -y install \
 	&& dnf clean all \
 	&& rm -rf /var/cache/dnf
 
-RUN systemctl enable sddm.service \
+RUN systemctl enable sddm.service initial-setup.service \
 	&& systemctl set-default graphical.target
 
 #YQOS Update:
