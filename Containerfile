@@ -51,10 +51,8 @@ RUN dnf -y install \
 RUN systemctl enable sddm.service initial-setup.service \
 	&& systemctl set-default graphical.target
 
-RUN mkdir -p /etc/systemd/system/sddm.service.d && cat << 'EOF' > /etc/systemd/sddm.service.d/10-wait-for-initial-setup.conf
-[Unit]
-After=initial-setup.service
-EOF
+RUN mkdir -p /etc/systemd/system/sddm.service.d && \
+	printf '[Unit]\nAfter=initial-setup.service\n' > /etc/systemd/system/sddm.service.d/10-wait-for-initial-setup.conf
 
 #YQOS Update:
 COPY yqos /usr/bin/yqos
@@ -126,10 +124,9 @@ Website=https://github.com/YQDragon-git/YQ-OS
 EOF
 
 #switch sddm theme to default
-RUN mkdir -p /usr/share/sddm/themes/breeze && cat << 'EOF' > /etc/sddm.conf.d/10-yqos.conf
-[Theme]
-Current=breeze
-EOF
+#switch sddm theme to default
+RUN mkdir -p /etc/sddm.conf.d && \
+	printf '[Theme]\nCurrent=breeze\n' > /etc/sddm.conf.d/10-yqos.conf
 
 #set yqos wallpaper as default
 RUN mkdir -p /usr/share/sddm/themes/breeze && cat << 'EOF' > /usr/share/sddm/themes/breeze/theme.conf.user
