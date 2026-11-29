@@ -35,4 +35,9 @@ RUN dnf -y install \
 RUN systemctl enable sddm.service \
 	&& systemctl set-default graphical.target
 
+#YQOS Update:
+COPY yqos /usr/bin/yqos
+RUN chmod +x /usr/bin/yqos
+
+#validate bootc image
 RUN bootc container lint
