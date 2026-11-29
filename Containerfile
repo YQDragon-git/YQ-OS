@@ -27,6 +27,7 @@ RUN dnf -y install \
 	powerdevil \
 	kscreen \
 	initial-setup-gui \
+	initial-setup-gui-wayland-plasma \
 	#essential apps
 	flatpak \
 	konsole \
@@ -49,6 +50,11 @@ RUN dnf -y install \
 
 RUN systemctl enable sddm.service initial-setup.service \
 	&& systemctl set-default graphical.target
+
+RUN mkdir -p /etc/systemd/system/sddm.service.d && cat << 'EOF' > /etc/systemd/sddm.service.d/10-wait-for-initial-setup.conf
+[Unit]
+After=initial-setup.service
+EOF
 
 #YQOS Update:
 COPY yqos /usr/bin/yqos
