@@ -57,8 +57,6 @@ jobs:
           sudo docker run \
             --rm \
             --privileged \
-            --pull=newer \
-            --security-opt label=type:unconfined_t \
             -v $(pwd)/output:/output \
             quay.io/centos-bootc/bootc-image-builder:latest \
             --type anaconda-iso \
