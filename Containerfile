@@ -72,7 +72,8 @@ RUN find /usr/share/icons -type f,l \( -name "start-here*.svg" -o -name "fedora-
 	 gtk-update-icon-cache -f "$dir" 2>/dev/null || true; \
 	done
 
-#set yqos wallpaper as default
+
+#set yqos wallpaper as default for plasma
 RUN mkdir -p /usr/share/wallpapers/YQOS/contents/images && \
 	cp /usr/share/backgrounds/yqos-wallpaper.png /usr/share/wallpapers/YQOS/contents/images/1920x1080.png && \
 	cat << 'EOF' > /usr/share/wallpapers/YQOS/metadata.json
@@ -115,6 +116,12 @@ RUN mkdir -p /etc/xdg && cat << 'EOF' > /etc/xdg/kcm-about-distrorc
 [General]
 LogoPath=/usr/share/pixmaps/yqos-logo.png
 Website=https://github.com/YQDragon-git/YQ-OS
+EOF
+
+#switch sddm theme to default
+RUN mkdir -p /usr/share/sddm/themes/breeze && cat << 'EOF' > /etc/sddm.conf.d/10-yqos.conf
+[Theme]
+Current=breeze
 EOF
 
 #set yqos wallpaper as default
