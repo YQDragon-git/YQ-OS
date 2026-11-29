@@ -8,6 +8,18 @@ RUN dnf -y install \
 	sddm-wayland-plasma \
 	breeze-gtk \
 	kde-gtk-config \
+	plasma-breeze \
+	breeze-icon-theme \
+	breeze-cursor-theme \
+	plasma-oxygen \
+	oxygen-icon-theme \
+	papirus-icon-theme \
+	papirus-icon-theme-dark \
+	papirus-icon-theme-light \
+	adwaita-icon-theme \
+	#plymouth
+	plymouth \
+	plymouth-theme-spinner \
 	#System controls
 	plasma-nm \
 	plasma-pa \
@@ -15,6 +27,7 @@ RUN dnf -y install \
 	powerdevil \
 	kscreen \
 	#essential apps
+	flatpak \
 	konsole \
 	dolphin \
 	kate \
@@ -22,8 +35,9 @@ RUN dnf -y install \
 	spectacle \
 	firefox \
 	git \
-	nvim \
+	neovim \
 	micro \
+	fastfetch \
 	#hardware, networking, and audio
 	linux-firmware \
 	NetworkManager-wifi \
@@ -38,6 +52,92 @@ RUN systemctl enable sddm.service \
 #YQOS Update:
 COPY yqos /usr/bin/yqos
 RUN chmod +x /usr/bin/yqos
+
+#__YQ-OS Branding__
+
+#hostname is yqos
+RUN echo "yqos" > /etc/hostname
+
+#install logos
+COPY yqos-logos/yqos-icon.svg /usr/share/icons/hicolor/scalable/apps/yqos-logo.svg
+COPY yqos-logos/yqos-icon.png /usr/share/pixmaps/yqos-logo.png
+COPY yqos-logos/yqos-wordmark.png /usr/share/pixmaps/yqos-wordmark.png
+COPY yqos-logos/yqos-wallpaper.png /usr/share/backgrounds/yqos-wallpaper.png
+COPY yqos-logos/ascii.txt /usr/share/yqos/ascii.txt
+
+#replace fedora/plasma start menu icon
+RUN find /usr/share/icons -type f,l \( -name "start-here*.svg" -o -name "fedora-logo-icon.svg" \) \
+	-exec cp -f /usr/share/icons/hicolor/scalable/apps/yqos-logo.svg {} \; && \
+	for dir in /usr/share/icons/*/; do \
+	 gtk-update-icon-cache -f "$dir" 2>/dev/null || true; \
+	done
+
+#set yqos wallpaper as default
+RUN mkdir -p /usr/share/wallpapers/YQOS/contents/images && \
+	cp /usr/share/backgrounds/yqos-wallpaper.png /usr/share/wallpapers/YQOS/contents/images/1920x1080.png && \
+	cat << 'EOF' > /usr/share/wallpapers/YQOS/metadata.json
+{
+	"KPlugin": {
+		"Id": "YQOS",
+		"Name": "YQ-OS"
+	}
+}
+EOF
+RUN mkdir -p /etc/skel/.config && cat << 'EOF' > /etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc
+[Containments][1]
+wallpaperplugin=org.kde.image
+
+[Containments][1][Wallpaper][org.kde.image][General]
+Image=/usr/share/wallpapers/YQOS/
+EOF
+
+#Plymouth work damn you
+RUN cp /usr/share/pixmaps/yqos-wordmark.png /usr/share/plymouth/themes/spinner/watermark.png && \
+	plymouth-set-default-theme spinner && \
+	KVER=$(ls /usr/lib/modules | head -n 1) && \
+	dracut --no-hostonly --kver "$KVER" --reproducible --zstd -v --add ostree -f "/usr/lib/modules/$KVER/initramfs.img"
+#Plymouth. Work. DAmn you.
+RUN mkdir -p /usr/lib/bootc/kargs.d && cat << 'EOF' > /usr/lib/bootc/kargs.d/10-plymouth.toml
+kargs = ["quiet", "splash"]
+EOF
+
+#override OS identity
+RUN sed -i \
+	-e 's/^NAME=.*/NAME="YQ-OS"/' \
+	-e 's/^PRETTY_NAME=.*/PRETTY_NAME="YQ-OS"/' \
+	-e 's/^ID=.*/ID=yqos/' \
+	-e 's/^LOGO=.*/LOGO=yqos-logo/' \
+	/usr/lib/os-release && \
+	grep -q '^ID_LIKE=' /usr/lib/os-release || echo 'ID_LIKE=fedora' >> /usr/lib/os-release
+
+#Brand KDE
+RUN mkdir -p /etc/xdg && cat << 'EOF' > /etc/xdg/kcm-about-distrorc
+[General]
+LogoPath=/usr/share/pixmaps/yqos-logo.png
+Website=https://github.com/YQDragon-git/YQ-OS
+EOF
+
+#set yqos wallpaper as default
+RUN mkdir -p /usr/share/sddm/themes/breeze && cat << 'EOF' > /usr/share/sddm/themes/breeze/theme.conf.user
+[General]
+background=/usr/share/backgrounds/yqos-wallpaper.png
+type=image
+EOF
+
+#YQOS Fastfetch
+RUN mkdir -p /etc/fastfetch && cat << 'EOF' > /etc/fastfetch/config.jsonc
+{
+	"logo": {
+		"source": "/usr/share/yqos/ascii.txt",
+		"type": "file"
+	}
+}
+EOF
+
+#YQOS Neofetch
+RUN mkdir -p /etc/skel/.config/neofetch && cat << 'EOF' > /etc/skel/.config/neofetch/config.conf
+image_source="/usr/share/yqos/ascii.txt"
+EOF
 
 #validate bootc image
 RUN bootc container lint
