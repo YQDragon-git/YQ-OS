@@ -44,7 +44,7 @@ jobs:
 
   build-iso:
     needs: build-container
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Free up disk space
         run: sudo rm -rf /opt/hostedtoolcache /usr/share/dotnet /usr/local/lib/android
