@@ -3,9 +3,9 @@ FROM quay.io/fedora/fedora-bootc:44
 RUN dnf -y install \
 	#KDE PLASMAAAAA
 	plasma-desktop \
-	sddm \
-	sddm-breeze \
-	sddm-wayland-plasma \
+	plasma-login-manager \
+	kcm-plasmalogin \
+	plasma-setup \
 	breeze-gtk \
 	kde-gtk-config \
 	plasma-breeze \
@@ -48,11 +48,8 @@ RUN dnf -y install \
 	&& dnf clean all \
 	&& rm -rf /var/cache/dnf
 
-RUN systemctl enable sddm.service initial-setup.service \
+RUN systemctl enable --force plasmalogin.service \
 	&& systemctl set-default graphical.target
-
-RUN mkdir -p /etc/systemd/system/sddm.service.d && \
-	printf '[Unit]\nAfter=initial-setup.service\n' > /etc/systemd/system/sddm.service.d/10-wait-for-initial-setup.conf
 
 #YQOS Update:
 COPY yqos /usr/bin/yqos
@@ -111,7 +108,6 @@ EOF
 RUN sed -i \
 	-e 's/^NAME=.*/NAME="YQ-OS"/' \
 	-e 's/^PRETTY_NAME=.*/PRETTY_NAME="YQ-OS"/' \
-	#-e 's/^ID=.*/ID=yqos/' \
 	-e 's/^LOGO=.*/LOGO=yqos-logo/' \
 	/usr/lib/os-release && \
 	grep -q '^ID_LIKE=' /usr/lib/os-release || echo 'ID_LIKE=fedora' >> /usr/lib/os-release
