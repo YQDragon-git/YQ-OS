@@ -40,6 +40,10 @@ RUN dnf -y install \
 	neovim \
 	micro \
 	fastfetch \
+	#games
+	steam \
+	heroic-launcher \
+	lutris \
 	#hardware, networking, and audio
 	linux-firmware \
 	NetworkManager-wifi \
