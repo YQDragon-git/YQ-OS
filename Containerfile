@@ -48,7 +48,7 @@ RUN dnf -y install \
 	fastfetch \
 	#games
 	steam \
-	heroic-launcher-bin \
+	heroic-games-launcher-bin \
 	lutris \
 	#hardware, networking, and audio
 	linux-firmware \
