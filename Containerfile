@@ -68,20 +68,20 @@ COPY yqos-logos/yqos-wallpaper.png /usr/share/backgrounds/yqos-wallpaper.png
 COPY yqos-logos/ascii.txt /usr/share/yqos/ascii.txt
 
 #allow white version of logo for dark mode
-RUN sed 's|<svg\([^>]*\)>|<svg\1><style>*{fill:f#ffffff !important;}</stle>|' \
+RUN sed 's|<svg\([^>]*\)>|<svg\1><style>*{fill:#ffffff !important;}</style>|' \
 	 /usr/share/icons/hicolor/scalable/apps/yqos-logo.svg > /usr/share/icons/hicolor/scalable/apps/yqos-logo-white.svg
 
 #replace fedora/plasma start menu icon
-RUN find /usr/share/icons -type f,l \( -name "start-here*.svg" -o -name "*fedora-logo*.svg" ) | while read -r icon; do \
+RUN find /usr/share/icons -type f,l \( -name "start-here*.svg" -o -name "*fedora-logo*.svg" \) | while read -r icon; do \
 	 case "$icon" in \
 	 	 *[Dd]ark*) cp -f /usr/share/icons/hicolor/scalable/apps/yqos-logo-white.svg "$icon" ;; \
 	 	 *) cp -f /usr/share/icons/hicolor/scalable/apps/yqos-logo.svg "$icon" ;; \
 	 esac; \
-	done; && \
+	done && \
 	find /usr/share/icons -type f,l \( -name "start-here*.png" -o -name "*fedora-logo*.png" \) \
 	 -exec cp -f /usr/share/pixmaps/yqos-logo.png {} \; && \
 	for dir in /usr/share/icons/*/; do \
-	 gtk-update-icon-cache -f "$dir"
+	 gtk-update-icon-cache -f "$dir" 2>/dev/null || true; \
 	done
 
 
@@ -106,12 +106,12 @@ EOF
 
 RUN cat << 'EOF' > /etc/plasmalogin.conf
 [Greeter][Wallpaper][org.kde.image][General]
-Image=file://usr/share/backgrounds/yqos-wallpaper.png
+Image=file:///usr/share/backgrounds/yqos-wallpaper.png
 EOF
 
-Run for f in /usr/share/plasma/look-and-feel/*/contents/defaults; do \
+RUN for f in /usr/share/plasma/look-and-feel/*/contents/defaults; do \
 	 if [ -f "$f" ]; then \
-	 	sed -i 's/^Image=*./Image=YQOS/' "$f"; \
+	 	sed -i 's/^Image=.*/Image=YQOS/' "$f"; \
 	 fi; \
 	done
 
