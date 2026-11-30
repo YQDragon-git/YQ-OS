@@ -67,11 +67,21 @@ COPY yqos-logos/yqos-wordmark.png /usr/share/pixmaps/yqos-wordmark.png
 COPY yqos-logos/yqos-wallpaper.png /usr/share/backgrounds/yqos-wallpaper.png
 COPY yqos-logos/ascii.txt /usr/share/yqos/ascii.txt
 
+#allow white version of logo for dark mode
+RUN sed 's|<svg\([^>]*\)>|<svg\1><style>*{fill:f#ffffff !important;}</stle>|' \
+	 /usr/share/icons/hicolor/scalable/apps/yqos-logo.svg > /usr/share/icons/hicolor/scalable/apps/yqos-logo-white.svg
+
 #replace fedora/plasma start menu icon
-RUN find /usr/share/icons -type f,l \( -name "start-here*.svg" -o -name "fedora-logo-icon.svg" \) \
-	-exec cp -f /usr/share/icons/hicolor/scalable/apps/yqos-logo.svg {} \; && \
+RUN find /usr/share/icons -type f,l \( -name "start-here*.svg" -o -name "*fedora-logo*.svg" ) | while read -r icon; do \
+	 case "$icon" in \
+	 	 *[Dd]ark*) cp -f /usr/share/icons/hicolor/scalable/apps/yqos-logo-white.svg "$icon" ;; \
+	 	 *) cp -f /usr/share/icons/hicolor/scalable/apps/yqos-logo.svg "$icon" ;; \
+	 esac; \
+	done; && \
+	find /usr/share/icons -type f,l \( -name "start-here*.png" -o -name "*fedora-logo*.png" \) \
+	 -exec cp -f /usr/share/pixmaps/yqos-logo.png {} \; && \
 	for dir in /usr/share/icons/*/; do \
-	 gtk-update-icon-cache -f "$dir" 2>/dev/null || true; \
+	 gtk-update-icon-cache -f "$dir"
 	done
 
 
@@ -86,13 +96,24 @@ RUN mkdir -p /usr/share/wallpapers/YQOS/contents/images && \
 	}
 }
 EOF
-RUN mkdir -p /etc/skel/.config && cat << 'EOF' > /etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc
-[Containments][1]
-wallpaperplugin=org.kde.image
+#RUN mkdir -p /etc/skel/.config && cat << 'EOF' > /etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc
+#[Containments][1]
+#wallpaperplugin=org.kde.image
 
-[Containments][1][Wallpaper][org.kde.image][General]
-Image=/usr/share/wallpapers/YQOS/
+#[Containments][1][Wallpaper][org.kde.image][General]
+#Image=/usr/share/wallpapers/YQOS/
+#EOF
+
+RUN cat << 'EOF' > /etc/plasmalogin.conf
+[Greeter][Wallpaper][org.kde.image][General]
+Image=file://usr/share/backgrounds/yqos-wallpaper.png
 EOF
+
+Run for f in /usr/share/plasma/look-and-feel/*/contents/defaults; do \
+	 if [ -f "$f" ]; then \
+	 	sed -i 's/^Image=*./Image=YQOS/' "$f"; \
+	 fi; \
+	done
 
 #Plymouth work damn you
 RUN cp /usr/share/pixmaps/yqos-wordmark.png /usr/share/plymouth/themes/spinner/watermark.png && \
@@ -145,6 +166,8 @@ EOF
 RUN mkdir -p /etc/skel/.config/neofetch && cat << 'EOF' > /etc/skel/.config/neofetch/config.conf
 image_source="/usr/share/yqos/ascii.txt"
 EOF
+
+
 
 #validate bootc image
 RUN bootc container lint
