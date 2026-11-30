@@ -1,6 +1,11 @@
 FROM quay.io/fedora/fedora-bootc:44
 
 RUN dnf -y install \
+	https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm \
+	https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm \
+	&& dnf -y copr enable atim/heroic-games-launcher
+
+RUN dnf -y install \
 	#KDE PLASMAAAAA
 	plasma-desktop \
 	plasma-login-manager \
@@ -42,7 +47,7 @@ RUN dnf -y install \
 	fastfetch \
 	#games
 	steam \
-	heroic-launcher \
+	heroic-launcher-bin \
 	lutris \
 	#hardware, networking, and audio
 	linux-firmware \
