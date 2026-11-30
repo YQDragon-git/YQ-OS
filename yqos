@@ -4,7 +4,7 @@ set -e
 case "$1" in
 	update)
 		echo "==> Checking OS for updates..."
-		bootc uprade
+		bootc upgrade
 
 		echo "==> Updating system Flatpak apps..."
 		flatpak update -y
@@ -14,7 +14,7 @@ case "$1" in
 			sudo -u "$SUDO_USER" flatpak update -y
 		fi
 
-		echo "==> Done! If a new OS Image was downloaded, rebooy to apply!"
+		echo "==> Done! If a new OS Image was downloaded, reboot to apply!"
 		;;
 	*)
 		echo "Usage: sudo yqos update"
